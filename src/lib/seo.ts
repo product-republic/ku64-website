@@ -6,6 +6,7 @@
 
 import { type Standort, oeffnungszeitenSchema } from '../data/standorte';
 import type { Leistung } from '../data/leistungen';
+import type { Langtext } from './langtexte';
 
 export const SITE_NAME = 'KU64 – Die Zahnspezialisten';
 export const SITE_URL = import.meta.env.PUBLIC_SITE_URL || 'https://ku64.de';
@@ -16,7 +17,12 @@ export const SITE_URL = import.meta.env.PUBLIC_SITE_URL || 'https://ku64.de';
  */
 export function titelBauen(seitentitel: string, zusatz = 'KU64'): string {
   const voll = `${seitentitel} • ${zusatz}`;
-  return voll.length <= 62 ? voll : seitentitel;
+  if (voll.length <= 60) return voll;
+  if (seitentitel.length <= 60) return seitentitel;
+  // Auch der reine Seitentitel ist zu lang: an der Wortgrenze vor 60 Zeichen kürzen.
+  const teil = seitentitel.slice(0, 61);
+  const i = teil.lastIndexOf(' ');
+  return (i > 30 ? teil.slice(0, i) : seitentitel.slice(0, 60)).replace(/[\s,;:–—•-]+$/, '');
 }
 
 /**
@@ -51,7 +57,8 @@ export function schemaStandort(s: Standort, leistungen: Leistung[]) {
     name: s.nameLang,
     description: s.claim,
     url: kanonisch(`/${s.slug}/`),
-    telephone: s.telefonRaw,
+    logo: `${SITE_URL}/icon-512.png`,
+    telephone: s.telefonRaw.replace(/\s+/g, ''),
     email: s.email,
     address: {
       '@type': 'PostalAddress',
@@ -116,6 +123,25 @@ export function schemaFaq(eintraege: { frage: string; antwort: string }[]) {
 }
 
 /** Breadcrumbs helfen Nutzenden und geben Suchmaschinen die Hierarchie vor. */
+/**
+ * FAQPage aus dem Langtext einer Seite: Unter einer Überschrift mit „FAQ“ oder
+ * „Häufig …“ sind die tieferen Überschriften die Fragen, ihre Blöcke die Antworten –
+ * genau das, was die Seite sichtbar zeigt. Ohne solchen Abschnitt kommt `null`.
+ */
+export function schemaFaqAusLangtext(l: Langtext) {
+  const rang: Record<string, number> = { h2: 2, h3: 3, h4: 4 };
+  const i = l.abschnitte.findIndex((a) => a.ueberschrift && a.stufe && /faq|häufig|frequently|fréquentes/i.test(a.ueberschrift));
+  if (i < 0) return null;
+  const basis = rang[l.abschnitte[i].stufe as string];
+  const eintraege: { frage: string; antwort: string }[] = [];
+  for (const a of l.abschnitte.slice(i + 1)) {
+    if (a.stufe && rang[a.stufe] <= basis) break;
+    const antwort = a.bloecke.map((b) => b.text.trim()).filter(Boolean).join(' ');
+    if (a.ueberschrift && antwort) eintraege.push({ frage: a.ueberschrift.trim(), antwort });
+  }
+  return eintraege.length ? schemaFaq(eintraege) : null;
+}
+
 export function schemaBrotkrumen(punkte: { name: string; pfad: string }[]) {
   return {
     '@context': 'https://schema.org',
@@ -136,6 +162,20 @@ export function schemaOrganisation() {
     '@id': `${SITE_URL}/#organisation`,
     name: SITE_NAME,
     url: SITE_URL,
+    logo: `${SITE_URL}/icon-512.png`,
     medicalSpecialty: 'https://schema.org/Dentistry',
+  };
+}
+
+/** Die Website selbst (Startseite). Eine Suchfunktion gibt es nicht, darum kein SearchAction. */
+export function schemaWebSite() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    inLanguage: 'de-DE',
+    publisher: { '@id': `${SITE_URL}/#organisation` },
   };
 }
