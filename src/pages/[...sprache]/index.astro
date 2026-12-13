@@ -16,7 +16,7 @@ import Bild from '../../components/Bild.astro';
 import Kopfmedium from '../../components/Kopfmedium.astro';
 import { standortbildFuer } from '../../data/medien';
 import { oeffnungstageTeile } from '../../data/standorte';
-import { schemaOrganisation, schemaFaq } from '../../lib/seo';
+import { schemaOrganisation, schemaWebSite, schemaStandort, schemaFaq } from '../../lib/seo';
 import { texte } from '../../i18n/katalog';
 
 export function getStaticPaths() {
@@ -72,7 +72,12 @@ const startVideos = videosStart();
   titel={t('start.seitentitel')}
   description={`KU64 – Die Zahnspezialisten an ${daten.standorte.length} Standorten in Berlin und Potsdam. Wählen Sie Ihren Standort und sehen Sie genau die Leistungen, die dort angeboten werden.`}
   pfad="/"
-  schema={[schemaOrganisation(), schemaFaq(faq)]}
+  schema={[
+    schemaOrganisation(),
+    schemaWebSite(),
+    ...daten.standorte.map((s) => schemaStandort(s, daten.leistungenHier(s.slug))),
+    schemaFaq(faq),
+  ]}
 >
   <section class="held held-medium auf-medium">
     {/*

@@ -60,7 +60,7 @@ import TerminBand from '../../../../../components/TerminBand.astro';
 import { STANDORTE } from '../../../../../data/standorte';
 import { leistungenFuerStandort } from '../../../../../data/leistungen';
 import { alleUnterthemen, unterthema, anriss } from '../../../../../lib/langtexte';
-import { schemaBrotkrumen, descriptionKuerzen } from '../../../../../lib/seo';
+import { schemaBrotkrumen, schemaFaqAusLangtext, descriptionKuerzen } from '../../../../../lib/seo';
 
 export function getStaticPaths() {
   const pfade = [];
@@ -127,7 +127,7 @@ const geschwister = alleUnterthemen()
   standort={standort}
   pfad={pfad}
   brotkrumen={brotkrumen}
-  schema={[schemaBrotkrumen(brotkrumen)]}
+  schema={[schemaBrotkrumen(brotkrumen), schemaFaqAusLangtext(thema)].filter((x): x is NonNullable<typeof x> => Boolean(x))}
   kanonischStatt={`/leistungen/${leistung.slug}/${thema.slug}/`}
 >
   <div class="huelle abschnitt">

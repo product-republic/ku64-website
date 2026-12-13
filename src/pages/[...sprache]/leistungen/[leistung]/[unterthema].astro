@@ -37,7 +37,7 @@ import Basis from '../../../../layouts/Basis.astro';
 import Langtext from '../../../../components/Langtext.astro';
 import { LEISTUNGEN } from '../../../../data/leistungen';
 import { alleUnterthemen, unterthema, anriss } from '../../../../lib/langtexte';
-import { schemaBrotkrumen, descriptionKuerzen } from '../../../../lib/seo';
+import { schemaBrotkrumen, schemaFaqAusLangtext, descriptionKuerzen } from '../../../../lib/seo';
 
 export function getStaticPaths() {
   const bekannt = new Set(LEISTUNGEN.map((l) => l.slug));
@@ -87,7 +87,7 @@ const geschwister = alleUnterthemen()
   standort={null}
   pfad={pfad}
   brotkrumen={brotkrumen}
-  schema={[schemaBrotkrumen(brotkrumen)]}
+  schema={[schemaBrotkrumen(brotkrumen), schemaFaqAusLangtext(thema)].filter((x): x is NonNullable<typeof x> => Boolean(x))}
 >
   <div class="huelle abschnitt">
     <header class="kopf">

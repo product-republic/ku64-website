@@ -116,6 +116,14 @@ const schema = [
     name: person.name,
     jobTitle: person.funktion,
     url: kanonisch(pfad),
+    telephone: standort.telefonRaw.replace(/\s+/g, ''),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: standort.strasse,
+      postalCode: standort.plz,
+      addressLocality: standort.ort,
+      addressCountry: 'DE',
+    },
     worksFor: { '@id': kanonisch(`/${standort.slug}/`) + '#praxis' },
     workLocation: {
       '@type': 'Place',
