@@ -40,6 +40,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Nur lesen: der Lauf schreibt nichts ins Repo (die Zusammenfassung geht an GITHUB_STEP_SUMMARY).
+permissions:
+  contents: read
+
 # Ein neuer Zug macht den vorigen Lauf gegenstandslos. Hier darf abgebrochen
 # werden – anders als beim Übersetzen kostet ein verworfener Lauf nichts als
 # Rechenzeit.
