@@ -266,8 +266,8 @@ async function restdeutschSuchen(verzeichnis) {
   async function pruefen(datei) {
     const html = await readFile(datei, 'utf8');
     const text = html
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+      .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ')
       .replace(/<[^>]+>/g, ' ');
 
     const gefunden = [];

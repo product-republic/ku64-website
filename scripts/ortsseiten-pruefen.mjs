@@ -126,9 +126,9 @@ async function seiten(verzeichnis, praefix = '') {
 function sichtbar(html) {
   const haupt = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html;
   return haupt
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<template[\s\S]*?<\/template>/gi, ' ')
+    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ')
+    .replace(/<template\b[\s\S]*?<\/template\b[^>]*>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&[a-z]+;|&#\d+;/gi, ' ')
     .replace(/\s+/g, ' ')

@@ -164,12 +164,7 @@ const FIGUR = /<figure class="dritt"[^>]*?data-dienst="([^"]+)"[^>]*?data-titel=
 
 /** Aus `&amp;` wieder `&` machen – nur für die Längenmessung nötig. */
 const entwirren = (s) =>
-  s
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+  s.replace(/&(amp|quot|#39|lt|gt);/g, (m, e) => ({ amp: '&', quot: '"', '#39': "'", lt: '<', gt: '>' })[e]);
 
 /** Schlüssel `dienst·sprache` → beste Seite (längster Titel). */
 const auswahl = new Map();

@@ -83,7 +83,7 @@ for (const datei of dateien) {
   const html = await readFile(datei, 'utf8');
   const seite = '/' + path.relative(DIST, datei).replace(/index\.html$/, '').replace(/\\/g, '/');
 
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
     const attribute = m[1];
     if (/\bsrc=/i.test(attribute)) continue;
     /* Strukturierte Daten sind Daten, kein Programm. */
