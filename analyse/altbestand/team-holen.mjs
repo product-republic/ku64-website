@@ -71,14 +71,28 @@ const GRUPPEN = {
   labor: 'labor',
 };
 
+/** Tags wiederholt entfernen, bis nichts mehr übrig ist; verbliebene < und > fallen weg. */
+function tagsWeg(s, ersatz = '') {
+  let alt;
+  do { alt = s; s = s.replace(/<[^>]*>/g, ersatz); } while (s !== alt);
+  return s.replace(/[<>]/g, ersatz);
+}
+
+/** HTML-Entitäten in einem Durchgang auflösen (nie doppelt). */
+const ENTITAETEN = { amp: '&', quot: '"', lt: '<', gt: '>', nbsp: ' ', shy: '' };
+function entitaetenLesen(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === '#') {
+      const z = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return Number.isInteger(z) && z >= 0 && z <= 0x10ffff ? String.fromCodePoint(z) : m;
+    }
+    const w = ENTITAETEN[e.toLowerCase()];
+    return w === undefined ? m : w;
+  });
+}
+
 function entschaerfen(text) {
-  return text
-    .replace(/&#8211;/g, '–')
-    .replace(/&#8217;/g, '’')
-    .replace(/&#038;|&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&quot;/g, '"')
-    .replace(/<[^>]+>/g, '')
+  return entitaetenLesen(tagsWeg(text))
     .replace(/\s+/g, ' ')
     .trim();
 }

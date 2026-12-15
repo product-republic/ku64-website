@@ -223,6 +223,20 @@ async function seiten(ordner, treffer = []) {
   return treffer;
 }
 
+/** Tags wiederholt entfernen, bis nichts mehr übrig ist; verbliebene < und > fallen weg. */
+function tagsWeg(s, ersatz = ' ') {
+  let alt;
+  do { alt = s; s = s.replace(/<[^>]*>/g, ersatz); } while (s !== alt);
+  return s.replace(/[<>]/g, ersatz);
+}
+
+/** Block samt Inhalt wiederholt entfernen, bis nichts mehr passt (keine Reste durch Verschachtelung). */
+function blockWeg(s, muster) {
+  let alt;
+  do { alt = s; s = s.replace(muster, ''); } while (s !== alt);
+  return s;
+}
+
 /**
  * Wörter im Hauptbereich einer gebauten Seite.
  *
@@ -234,10 +248,8 @@ function woerter(html) {
   const i = html.search(/<main\b/i);
   const j = html.search(/<\/main>/i);
   if (i < 0 || j < 0) return 0;
-  return html
-    .slice(i, j)
-    .replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
+  const ohneBloecke = html.slice(i, j);
+  return tagsWeg(blockWeg(ohneBloecke, /<(script|style|noscript|svg)\b[\s\S]*?<\/\1\b[^>]*>/gi))
     .replace(/&[a-z#0-9]+;/gi, ' ')
     .split(/\s+/)
     .filter(Boolean).length;

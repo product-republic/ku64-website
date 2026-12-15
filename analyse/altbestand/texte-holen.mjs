@@ -142,6 +142,13 @@ function entschluesseln(s) {
   });
 }
 
+/** Block samt Inhalt wiederholt entfernen, bis nichts mehr passt (keine Reste durch Verschachtelung). */
+function blockWeg(s, muster) {
+  let alt;
+  do { alt = s; s = s.replace(muster, ''); } while (s !== alt);
+  return s;
+}
+
 function saeubern(roh) {
   return entschluesseln(roh.replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
@@ -197,7 +204,7 @@ function bloeckeAus(html) {
 
   /* Was kein Inhalt ist, samt Inhalt entfernen – vor dem Auslesen, sonst
      landet der Text eines Formulars als Absatz im Bestand. */
-  m = m.replace(/<(script|style|noscript|form|nav|svg|iframe|button|select)\b[\s\S]*?<\/\1>/gi, '');
+  m = blockWeg(m, /<(script|style|noscript|form|nav|svg|iframe|button|select)\b[\s\S]*?<\/\1\b[^>]*>/gi);
 
   const bloecke = [];
   for (const t of m.matchAll(/<(h1|h2|h3|h4|p|li|dt|dd|td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {

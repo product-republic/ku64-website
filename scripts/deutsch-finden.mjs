@@ -94,6 +94,13 @@ async function dateien(ordner, treffer = []) {
   return treffer;
 }
 
+/** Block samt Inhalt wiederholt entfernen, bis nichts mehr passt (keine Reste durch Verschachtelung). */
+function blockWeg(s, muster) {
+  let alt;
+  do { alt = s; s = s.replace(muster, ''); } while (s !== alt);
+  return s;
+}
+
 /**
  * Der Auszeichnungsteil einer Astro-Datei.
  *
@@ -110,8 +117,8 @@ function auszeichnung(quelle) {
   const ende = s.indexOf('---', 3);
   const vorspann = s.startsWith('---') && ende > 0 ? s.slice(0, ende + 3) : '';
   if (vorspann) s = s.slice(vorspann.length);
-  s = s.replace(/<style[\s\S]*?<\/style>/g, '');
-  s = s.replace(/<script[\s\S]*?<\/script>/g, '');
+  s = blockWeg(s, /<style\b[\s\S]*?<\/style\b[^>]*>/gi);
+  s = blockWeg(s, /<script\b[\s\S]*?<\/script\b[^>]*>/gi);
   s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   s = s.replace(/\/\*[\s\S]*?\*\//g, '');
   return s;

@@ -11,7 +11,14 @@ const AUSGENOMMEN = [];
 const dateien = [];
 (function lauf(d) { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? lauf(p) : n.endsWith('.html') && dateien.push(p); } })(dist);
 
-const text = (s) => s.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }[e])).replace(/\s+/g, ' ').trim();
+/** Tags wiederholt entfernen, bis nichts mehr übrig ist; verbliebene < und > fallen weg. */
+function tagsWeg(s, ersatz = '') {
+  let alt;
+  do { alt = s; s = s.replace(/<[^>]*>/g, ersatz); } while (s !== alt);
+  return s.replace(/[<>]/g, ersatz);
+}
+
+const text = (s) => tagsWeg(s).replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }[e])).replace(/\s+/g, ' ').trim();
 const fehler = [];
 let geprueft = 0;
 for (const d of dateien) {
