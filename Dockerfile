@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ── Build ────────────────────────────────────────────────────────────────
-# Node-Stand: v26.13.1, geprüft 2026-11-18
+# Node-Stand: v26.15.0, geprüft 2026-12-16
 FROM node:26-alpine AS build
 WORKDIR /app
 
