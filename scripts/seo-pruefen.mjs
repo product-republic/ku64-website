@@ -36,6 +36,11 @@ for (const d of dateien) {
   if (h1 !== 1) f(`${h1} H1 (genau eine gewollt)`);
   if (!/name="robots"[^>]+noindex/i.test(h) && !/<link[^>]+rel="canonical"[^>]+href="https?:\/\//i.test(h)) f('canonical fehlt oder nicht absolut');
   if (!/<meta[^>]+property="og:image"[^>]+content="https:\/\//i.test(h)) f('og:image fehlt oder nicht absolut https');
+  // SEO-Bericht 18.12.2026: Open Graph auf /team/, /fakten/, /anamnese/ unvollständig. Jede Seite trägt alle vier.
+  for (const og of ['og:title', 'og:description', 'og:url', 'og:type']) {
+    const m = h.match(new RegExp(`<meta[^>]+property="${og}"[^>]*>`, 'i'));
+    if (!m || !/content="[^"]+"/i.test(m[0])) f(`${og} fehlt`);
+  }
   for (const m of h.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { JSON.parse(m[1]); } catch { f('JSON-LD nicht gültig'); }
   }
