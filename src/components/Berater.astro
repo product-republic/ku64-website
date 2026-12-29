@@ -67,6 +67,17 @@ const standardVorschlaege = standort
 
 const fragen = vorschlaege.length > 0 ? vorschlaege : standardVorschlaege;
 
+/* Dieselben Fragen wechseln als Beispiel im leeren Eingabefeld. Nur kurze,
+   die auf dem Telefon in eine Zeile passen, und dahinter die übrigen. */
+const feldfragen = [
+  ...new Set([
+    ...fragen,
+    t('berater.vorschlagZahnreinigung'),
+    t('berater.vorschlagWelcherStandort'),
+    t('berater.vorschlagImplantate'),
+  ]),
+].sort((a, b) => a.length - b.length).slice(0, 4);
+
 /* Offenlegung und Weg zum Menschen in der Sprache dieser Seite – der
    Wortlaut kommt weiter aus `src/data/ki-systeme.ts`, jetzt aber durch den
    Katalog. Vorher stand hier auf jeder englischen Seite ein deutscher Satz,
@@ -155,7 +166,9 @@ const wegZumMenschen = wegZumMenschenIn(daten.sprache);
         id="frage"
         name="frage"
         rows="1"
-        placeholder={t('berater.eingabeHinweis')}
+        placeholder={feldfragen[0] ?? t('berater.eingabeHinweis')}
+        data-fragen={JSON.stringify(feldfragen)}
+        aria-label={t('berater.ihreFrage')}
         maxlength="2000"
         autocomplete="off"
       ></textarea>
@@ -520,6 +533,22 @@ const wegZumMenschen = wegZumMenschenIn(daten.sprache);
     }
   }
 
+  .f-eingabe textarea:placeholder-shown {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .f-eingabe textarea::placeholder {
+    font-size: 0.9em;
+    opacity: 1;
+    transition: opacity 0.3s;
+  }
+
+  .f-eingabe textarea:global(.ph-weg)::placeholder {
+    opacity: 0;
+  }
+
   .f-eingabe textarea:focus {
     border-color: var(--akzent-schrift);
   }
@@ -624,6 +653,23 @@ const wegZumMenschen = wegZumMenschenIn(daten.sprache);
 
       const verlauf: { role: 'user' | 'assistant'; content: string }[] = [];
       let laeuft = false;
+
+      /* ── Freies Feld: Beispielfragen wechseln, solange es leer ist ── */
+
+      const beispiele: string[] = JSON.parse(feld.dataset.fragen || '[]');
+      if (beispiele.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let nr = 0;
+        const takt = setInterval(() => {
+          if (document.hidden || fenster.hidden || feld.value) return;
+          feld.classList.add('ph-weg');
+          setTimeout(() => {
+            nr = (nr + 1) % beispiele.length;
+            feld.placeholder = beispiele[nr];
+            feld.classList.remove('ph-weg');
+          }, 300);
+        }, 2800);
+        signal.addEventListener('abort', () => clearInterval(takt));
+      }
 
       /* ── Öffnen und Schließen ── */
 
